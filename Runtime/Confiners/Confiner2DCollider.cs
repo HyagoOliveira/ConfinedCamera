@@ -74,8 +74,8 @@ namespace ActionCode.ConfinedCamera
         );
 
         public void CreateFirstArea() => AddArea(
-            position: Vector3.zero,
-            size: new Vector2(30f, 15f)
+            position: new Vector3(-15f, -2f),
+            size: new Vector2(30f, 17f)
         );
     }
 }
