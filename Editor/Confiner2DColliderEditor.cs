@@ -30,10 +30,7 @@ namespace ActionCode.ConfinedCamera.Editor
             Undo.undoRedoPerformed += HandleUndoRedoPerformed;
 
             confiner = (Confiner2DCollider)target;
-            currentAreaHandle = new BoxBoundsHandle()
-            {
-                axes = PrimitiveBoundsHandle.Axes.X | PrimitiveBoundsHandle.Axes.Y
-            };
+            currentAreaHandle = CreateAreaHandle();
 
             InitializeGUIStyles();
             EnsureValidSelection();
@@ -180,6 +177,12 @@ namespace ActionCode.ConfinedCamera.Editor
             SelectedArea = area;
             UpdateEditorGUI();
         }
+
+        private static BoxBoundsHandle CreateAreaHandle() => new()
+        {
+            axes = PrimitiveBoundsHandle.Axes.X | PrimitiveBoundsHandle.Axes.Y,
+            midpointHandleSizeFunction = position => PrimitiveBoundsHandle.DefaultMidpointHandleSizeFunction(position) * 3F
+        };
 
         private static Rect SnapChangedEdges(Rect area, Rect previousArea)
         {
