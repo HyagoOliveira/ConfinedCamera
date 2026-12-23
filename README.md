@@ -1,6 +1,6 @@
-# [Package Name]
+# Confined Camera
 
-* [ShortDescription]
+* Confined Camera for Unity 2D projects.
 * License: **MIT**
 
 ## Summary
@@ -15,19 +15,19 @@
 
 ### Using the Package Registry Server
 
-Follow the instructions inside [here](https://cutt.ly/ukvj1c8) and the package **ActionCode-[PACKAGE]** 
+Follow the instructions inside [here](https://cutt.ly/ukvj1c8) and the package **ActionCode-Confined Camera** 
 will be available for you to install using the **Package Manager** windows.
 
 ### Using the Git URL
 
 You will need a **Git client** installed on your computer with the Path variable already set. 
 
-- Use the **Package Manager** "Add package from git URL..." feature and paste this URL: `https://github.com/HyagoOliveira/[PackageName].git`
+- Use the **Package Manager** "Add package from git URL..." feature and paste this URL: `https://github.com/HyagoOliveira/ConfinedCamera.git`
 
 - You can also manually modify you `Packages/manifest.json` file and add this line inside `dependencies` attribute: 
 
 ```json
-"com.actioncode.[package-name]":"https://github.com/HyagoOliveira/[PackageName].git"
+"com.actioncode.[package-name]":"https://github.com/HyagoOliveira/ConfinedCamera.git"
 ```
 
 ---

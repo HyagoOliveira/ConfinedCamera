@@ -15,5 +15,5 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - gitignore
 - Initial commit
 
-[Unreleased]: https://github.com/HyagoOliveira/[PackageName]/compare/0.1.0...main
-[0.1.0]: https://github.com/HyagoOliveira/[PackageName]/tree/0.1.0/
+[Unreleased]: https://github.com/HyagoOliveira/ConfinedCamera/compare/0.1.0...main
+[0.1.0]: https://github.com/HyagoOliveira/ConfinedCamera/tree/0.1.0/
