@@ -27,6 +27,8 @@ namespace ActionCode.ConfinedCamera.Editor
 
         private void OnEnable()
         {
+            Undo.undoRedoPerformed += HandleUndoRedoPerformed;
+
             confiner = (Confiner2DCollider)target;
             currentAreaHandle = new BoxBoundsHandle()
             {
@@ -34,12 +36,15 @@ namespace ActionCode.ConfinedCamera.Editor
             };
 
             InitializeGUIStyles();
-            if (!confiner.IsEmpty()) selectedAreaIndex = 0;
+            EnsureValidSelection();
         }
+
+        private void OnDisable() => Undo.undoRedoPerformed -= HandleUndoRedoPerformed;
 
         public override void OnInspectorGUI()
         {
             base.OnInspectorGUI();
+            EnsureValidSelection();
             EditorGUILayout.Space();
 
             if (confiner.IsEmpty()) DrawCreateFirstAreaButton();
@@ -48,6 +53,7 @@ namespace ActionCode.ConfinedCamera.Editor
 
         private void OnSceneGUI()
         {
+            EnsureValidSelection();
             if (confiner.IsEmpty()) return;
 
             var lastHandlesColor = Handles.color;
@@ -65,6 +71,17 @@ namespace ActionCode.ConfinedCamera.Editor
 
         private bool HasSelectedArea() => selectedAreaIndex > -1 && selectedAreaIndex < confiner.Areas.Count;
 
+        private void EnsureValidSelection() => selectedAreaIndex = confiner.IsEmpty() ?
+            -1 :
+            Mathf.Clamp(selectedAreaIndex, 0, confiner.Areas.Count - 1);
+
+        private void HandleUndoRedoPerformed()
+        {
+            EnsureValidSelection();
+            Repaint();
+            SceneView.RepaintAll();
+        }
+
         private void InitializeGUIStyles()
         {
             sceneLabelStyle = new GUIStyle()
@@ -78,11 +95,15 @@ namespace ActionCode.ConfinedCamera.Editor
 
         private void DrawCreateFirstAreaButton()
         {
-            if (GUILayout.Button("Create First Area"))
-            {
-                confiner.CreateFirstArea();
-                UpdateEditorGUI();
-            }
+            if (GUILayout.Button("Create First Area")) CreateFirstArea();
+        }
+
+        private void CreateFirstArea()
+        {
+            Undo.RecordObject(confiner, "Create Area");
+            confiner.CreateFirstArea();
+            selectedAreaIndex = 0;
+            UpdateEditorGUI();
         }
 
         private void DrawSelectedAreaGUI()
@@ -96,11 +117,7 @@ namespace ActionCode.ConfinedCamera.Editor
             var area = DrawSelectedAreaField();
             var hasChanges = EditorGUI.EndChangeCheck();
 
-            if (hasChanges)
-            {
-                SelectedArea = area;
-                UpdateEditorGUI();
-            }
+            if (hasChanges) SetSelectedArea(area);
 
             EditorGUILayout.EndVertical();
         }
@@ -128,7 +145,7 @@ namespace ActionCode.ConfinedCamera.Editor
                 if (hasSelectedArea)
                 {
                     selectedAreaIndex = i;
-                    UpdateEditorGUI();
+                    Repaint();
                 }
             }
         }
@@ -149,12 +166,19 @@ namespace ActionCode.ConfinedCamera.Editor
                     size = currentAreaHandle.size,
                     center = currentAreaHandle.center
                 };
-                SelectedArea = clampCurrentAreaToInt ? SnapChangedEdges(area, SelectedArea) : area;
-
-                UpdateEditorGUI();
+                SetSelectedArea(clampCurrentAreaToInt ? SnapChangedEdges(area, SelectedArea) : area);
             }
 
             Handles.DrawSolidRectangleWithOutline(SelectedArea, areaFaceColor, areaOutlineColor);
+        }
+
+        private void SetSelectedArea(Rect area)
+        {
+            if (SelectedArea.Equals(area)) return;
+
+            Undo.RecordObject(confiner, "Edit Area");
+            SelectedArea = area;
+            UpdateEditorGUI();
         }
 
         private static Rect SnapChangedEdges(Rect area, Rect previousArea)
@@ -219,6 +243,7 @@ namespace ActionCode.ConfinedCamera.Editor
             var area = new Rect(SelectedArea);
             area.position += direction * distance;
 
+            Undo.RecordObject(confiner, "Create Area");
             confiner.Areas.Add(area);
             selectedAreaIndex = confiner.Areas.Count - 1;
 
@@ -227,12 +252,18 @@ namespace ActionCode.ConfinedCamera.Editor
 
         private void DeleteArea()
         {
+            Undo.RecordObject(confiner, "Delete Area");
             confiner.Areas.RemoveAt(selectedAreaIndex);
             selectedAreaIndex = Mathf.Max(0, selectedAreaIndex - 1);
+            EnsureValidSelection();
 
             UpdateEditorGUI();
         }
 
-        private void UpdateEditorGUI() => EditorUtility.SetDirty(target);
+        private void UpdateEditorGUI()
+        {
+            PrefabUtility.RecordPrefabInstancePropertyModifications(confiner);
+            EditorUtility.SetDirty(confiner);
+        }
     }
 }

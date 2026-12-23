@@ -9,7 +9,9 @@
 
 ## How To Use
 
-### Using [...]
+### Editing confiner areas
+
+Create, resize, edit, or delete areas in the `Confiner2DCollider` inspector and Scene view. These changes support Unity's Undo and Redo commands.
 
 ## Installation
 
