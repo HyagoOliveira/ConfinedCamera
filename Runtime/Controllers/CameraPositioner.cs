@@ -9,7 +9,7 @@ namespace ActionCode.ConfinedCamera
     {
         [SerializeField] private Camera camera;
         [SerializeField] private Transform target;
-        [SerializeField] private Confiner2D confiner;
+        [SerializeField] private ConfinerCollider confiner;
 
         [Header("DEAD ZONE")]
         [SerializeField, Range(0f, 1f), Tooltip("The horizontal Camera deadzone in Viewport Space.")]
@@ -23,7 +23,7 @@ namespace ActionCode.ConfinedCamera
             set => target = value;
         }
 
-        public Confiner2D Confiner
+        public ConfinerCollider Confiner
         {
             get => confiner;
             set => confiner = value;

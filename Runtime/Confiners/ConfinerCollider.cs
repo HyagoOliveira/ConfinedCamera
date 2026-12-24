@@ -4,14 +4,17 @@ using UnityEngine;
 namespace ActionCode.ConfinedCamera
 {
     /// <summary>
-    /// Creates and edits Rectangle Areas in your Scene to confine the Camera.
+    /// Creates and edits Rectangular Areas in your Scene to confine the Camera.
     /// </summary>
+    /// <remarks>
+    /// Use <see cref="CameraPositioner"/> component inside your Camera instance.
+    /// </remarks>
     [DisallowMultipleComponent]
-    public sealed class Confiner2D : MonoBehaviour
+    public sealed class ConfinerCollider : MonoBehaviour
     {
         public List<Rect> Areas = new();
 
-        public static readonly Vector2 SKIN = Vector2.one * -0.12f;
+        //public static readonly Vector2 SKIN = Vector2.one * -0.12f;
 
         private void Reset() => CreateFirstArea();
 
