@@ -9,9 +9,18 @@
 
 ## How To Use
 
-### Editing confiner areas
+### Moving the Camera following a Target
 
-Create, resize, edit, or delete areas in the `Confiner2DCollider` inspector and Scene view. These changes support Unity's Undo and Redo commands.
+Attach a (CameraPositioner)[/Runtime/Controllers/CameraPositioner.cs] component in the same GameObject your Camera is.
+
+Set the Target property to the Transform you want the Camera to follow. The Camera will move according to the Target's position and the Deadzone.
+
+Edit the Deadzone using the Inspector window. The cyan marker shows the target's nearest position inside the Deadzone;
+
+### Confining the Camera Position
+
+Attach a (Confiner2D)[/Runtime/Confiners/Confiner2D.cs] component in a GameObject different from the Camera. 
+Create, resize, edit or delete Areas using the Scene or the Inspector window.
 
 ## Installation
 
