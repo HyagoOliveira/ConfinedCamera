@@ -47,7 +47,8 @@ namespace ActionCode.ConfinedCamera
 
         private void UpdatePosition()
         {
-            if (!Application.IsPlaying(gameObject) || Target == null) return;
+            var isValid = Application.IsPlaying(gameObject) && Camera && Target;
+            if (!isValid) return;
 
             var position = transform.position;
 
@@ -59,7 +60,18 @@ namespace ActionCode.ConfinedCamera
 
         private void Follow(ref Vector3 position)
         {
-            //TODO: Implement the logic to follow the target based on the deadzone
+            // Pixel-perfect rendering can offset the view matrix without moving the camera transform.
+            var viewOffset = Camera.cameraToWorldMatrix.MultiplyPoint3x4(Vector3.zero) - Camera.transform.position;
+            var targetViewport = Camera.WorldToViewportPoint(Target.position + viewOffset);
+            var clampedViewport = targetViewport;
+            var halfDeadzone = GetDeadzone() * 0.5f;
+
+            clampedViewport.x = Mathf.Clamp(targetViewport.x, 0.5f - halfDeadzone.x, 0.5f + halfDeadzone.x);
+            clampedViewport.y = Mathf.Clamp(targetViewport.y, 0.5f - halfDeadzone.y, 0.5f + halfDeadzone.y);
+
+            if (clampedViewport.x == targetViewport.x && clampedViewport.y == targetViewport.y) return;
+
+            position += Camera.ViewportToWorldPoint(targetViewport) - Camera.ViewportToWorldPoint(clampedViewport);
         }
 
         private void Confine(ref Vector3 position)

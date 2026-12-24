@@ -15,7 +15,10 @@ Attach a (CameraPositioner)[/Runtime/Controllers/CameraPositioner.cs] component 
 
 Set the Target property to the Transform you want the Camera to follow. The Camera will move according to the Target's position and the Deadzone.
 
-Edit the Deadzone using the Inspector window. The cyan marker shows the target's nearest position inside the Deadzone;
+Edit the Deadzone using the Inspector window. The cyan marker shows the target's nearest position inside the Deadzone.
+The Deadzone is centered in the camera viewport. Its horizontal and vertical values are its full width and height as fractions of the viewport. 
+
+The camera moves only when the target is outside this area, by the distance needed to bring it back to the nearest edge. A value of `0` follows the target at the center on that axis, while `1` spans the viewport.
 
 ### Confining the Camera Position
 
