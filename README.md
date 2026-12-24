@@ -29,6 +29,20 @@ The camera is confined to the area containing the Target, or the nearest area if
 
 The viewport is kept within the area when it fits.
 
+## Fitting the Camera to a Height
+
+Call `UpdateDistance` on the `CameraPositioner` instance, passing the desired viewport height in world units. Assign its Camera reference first. The method uses the absolute value of the height; use a finite, nonzero value and a valid perspective Field of View.
+
+Matching the viewport height to an area's height helps prevent vertical camera movement caused by a viewport that is slightly shorter than the area. The viewport width depends on the aspect ratio and may still differ from the area's width.
+
+For a perspective camera, the method calculates the distance using the camera's **vertical** Field of View:
+
+```text
+distance = height / (2 * tan(verticalFieldOfView / 2))
+```
+
+It sets the camera's world-space Z position to the negative distance, preserving X, Y, and rotation. The method does not use the Target or account for its depth. For an orthographic camera, it sets `orthographicSize` to half the absolute height and does not move the camera.
+
 ## Installation
 
 ### Using the Package Registry Server

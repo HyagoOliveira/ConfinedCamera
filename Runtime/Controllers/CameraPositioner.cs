@@ -102,5 +102,30 @@ namespace ActionCode.ConfinedCamera
             position.x = minX > maxX ? (minX + maxX) * 0.5f : Mathf.Clamp(position.x, minX, maxX);
             position.y = minY > maxY ? (minY + maxY) * 0.5f : Mathf.Clamp(position.y, minY, maxY);
         }
+
+        /// <summary>
+        /// Updates the distance to fit the specified screen height.
+        /// </summary>
+        /// <remarks>
+        /// Orthographic cameras use the absolute screen height as their orthographic size;
+        /// perspective cameras are positioned along the negative Z-axis.
+        /// </remarks>
+        /// <param name="screenHeight">The absolute screen height used to calculate the camera distance or orthographic size.</param>
+        public void UpdateDistance(float screenHeight)
+        {
+            if (Camera.orthographic)
+            {
+                var halfHeight = screenHeight * 0.5f;
+                Camera.orthographicSize = halfHeight;
+                return;
+            }
+
+            var fieldOfView = Camera.fieldOfView;
+            var distance = screenHeight / (2f * Mathf.Tan(fieldOfView * Mathf.Deg2Rad * 0.5f));
+            var position = transform.position;
+
+            position.z = -distance;
+            transform.position = position;
+        }
     }
 }
