@@ -4,10 +4,10 @@ using UnityEngine;
 namespace ActionCode.ConfinedCamera
 {
     /// <summary>
-    /// Creates and edits Rectangle Areas in your Scene.
+    /// Creates and edits Rectangle Areas in your Scene to confine the Camera.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class Confiner2DCollider : MonoBehaviour
+    public sealed class Confiner2D : MonoBehaviour
     {
         public List<Rect> Areas = new();
 
