@@ -11,9 +11,8 @@
 
 ### Moving the Camera following a Target
 
-Attach a (CameraPositioner)[/Runtime/Controllers/CameraPositioner.cs] component in the same GameObject your Camera is.
-
-Set the Target property to the Transform you want the Camera to follow. The Camera will move according to the Target's position and the Deadzone.
+Attach a (CameraPositioner)[/Runtime/Controllers/CameraPositioner.cs] component in the same GameObject your Camera is and set the Target property to the Transform you want the Camera to follow. 
+The Camera will move according to the Target's position and the Deadzone.
 
 Edit the Deadzone using the Inspector window. The cyan marker shows the target's nearest position inside the Deadzone.
 The Deadzone is centered in the camera viewport. Its horizontal and vertical values are its full width and height as fractions of the viewport. 
@@ -22,8 +21,13 @@ The camera moves only when the target is outside this area, by the distance need
 
 ### Confining the Camera Position
 
-Attach a (Confiner2D)[/Runtime/Confiners/Confiner2D.cs] component in a GameObject different from the Camera. 
-Create, resize, edit or delete Areas using the Scene or the Inspector window.
+Attach a [ConfinerCollider](Runtime/Confiners/ConfinerCollider.cs) component to a GameObject and assign it to the CameraPositioner.
+
+Create, resize, edit or delete Areas using the Scene or the Inspector window. Areas use world-space coordinates.
+
+The camera is confined to the area containing the Target, or the nearest area if the Target is outside all areas. An empty confiner leaves the camera unconstrained.
+
+The viewport is kept within the area when it fits.
 
 ## Installation
 

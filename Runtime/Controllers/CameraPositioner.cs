@@ -76,8 +76,31 @@ namespace ActionCode.ConfinedCamera
 
         private void Confine(ref Vector3 position)
         {
-            if (Confiner == null) return;
-            //TODO: Implement the logic to confine the camera position based on the given position.
+            if (Confiner == null || Confiner.IsEmpty()) return;
+
+            var area = Confiner.FindArea(Target.position);
+            var viewOrigin = Camera.cameraToWorldMatrix.MultiplyPoint3x4(Vector3.zero);
+            var viewOffset = viewOrigin - Camera.transform.position;
+            var targetRelativeToView = Target.position + viewOffset + Camera.transform.position - position;
+            var depth = Camera.WorldToViewportPoint(targetRelativeToView).z;
+            var minOffset = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
+            var maxOffset = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
+
+            for (var i = 0; i < 4; i++)
+            {
+                var corner = new Vector3(i % 2, i / 2, depth);
+                var offset = (Vector2)(Camera.ViewportToWorldPoint(corner) - viewOrigin);
+                minOffset = Vector2.Min(minOffset, offset);
+                maxOffset = Vector2.Max(maxOffset, offset);
+            }
+
+            var minX = area.xMin - minOffset.x;
+            var maxX = area.xMax - maxOffset.x;
+            var minY = area.yMin - minOffset.y;
+            var maxY = area.yMax - maxOffset.y;
+
+            position.x = minX > maxX ? (minX + maxX) * 0.5f : Mathf.Clamp(position.x, minX, maxX);
+            position.y = minY > maxY ? (minY + maxY) * 0.5f : Mathf.Clamp(position.y, minY, maxY);
         }
     }
 }

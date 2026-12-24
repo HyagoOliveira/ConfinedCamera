@@ -14,8 +14,6 @@ namespace ActionCode.ConfinedCamera
     {
         public List<Rect> Areas = new();
 
-        //public static readonly Vector2 SKIN = Vector2.one * -0.12f;
-
         private void Reset() => CreateFirstArea();
 
         public bool IsEmpty() => Areas.Count == 0;
@@ -36,18 +34,16 @@ namespace ActionCode.ConfinedCamera
             Areas.Add(area);
         }
 
-        public Rect FindArea(Transform target)
+        public Rect FindArea(Vector3 position)
         {
-            if (IsEmpty() || target == null) return default;
-
             foreach (var area in Areas)
             {
-                if (area.Contains(target.position))
-                    return area;//.Inflate(SKIN);
+                if (area.Contains(position))
+                    return area;
             }
 
             // Target is outside from any area
-            return FindClosestArea(target.position);//.Inflate(SKIN);
+            return FindClosestArea(position);
         }
 
         public Rect FindClosestArea(Vector3 position)
@@ -67,7 +63,6 @@ namespace ActionCode.ConfinedCamera
                     closestDistance = distance;
                 }
             }
-
             return closestArea;
         }
 

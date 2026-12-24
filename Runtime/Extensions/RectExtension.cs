@@ -22,18 +22,6 @@ namespace ActionCode.ConfinedCamera
         public static Vector2 BottomCenter(this Rect rect) => new(rect.center.x, rect.yMin);
         public static Vector2 BottomRight(this Rect rect) => new(rect.xMax, rect.yMin);
 
-        /*public static Rect Inflate(this Rect rect, Vector2 delta)
-        {
-            if (rect.width + delta.x * 2F < 0F) delta.x = -rect.width / 2F;
-            if (rect.height + delta.y * 2F < 0F) delta.y = -rect.height / 2F;
-            return new Rect(
-                x: rect.xMin - delta.x,
-                y: rect.yMin - delta.y,
-                width: rect.width + delta.x * 2F,
-                height: rect.height + delta.y * 2F
-            );
-        }*/
-
         private static Vector2Int ToVector2Int(Vector2 value) => new(Mathf.FloorToInt(value.x), Mathf.FloorToInt(value.y));
     }
 }
