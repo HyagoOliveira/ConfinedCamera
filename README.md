@@ -29,6 +29,8 @@ The camera is confined to the area containing the Target, or the nearest area if
 
 The viewport is kept within the area when it fits.
 
+When the Target enters a different area, its confined follow position becomes the camera's destination. The camera moves toward that position from its current position at the serialized **Transition Speed**, measured in world units per second; it can temporarily be outside the new area's bounds while moving. The destination is recalculated every frame, so it keeps tracking a moving Target and redirects if the Target enters another area. The initial area is applied immediately. A Transition Speed of zero applies area changes immediately.
+
 ## Fitting the Camera to a Height
 
 Call `UpdateDistance` on the `CameraPositioner` instance, passing the desired viewport height in world units. Assign its Camera reference first. The method uses the absolute value of the height; use a finite, nonzero value and a valid perspective Field of View.
