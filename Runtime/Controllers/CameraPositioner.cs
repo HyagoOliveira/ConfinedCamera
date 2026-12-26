@@ -41,9 +41,9 @@ namespace ActionCode.ConfinedCamera
             set => transitionSpeed = Mathf.Max(MIN_TRANSITION_SPEED, value);
         }
 
+        private Rect? previousArea;
         private Vector3 initialPosition;
         private Vector3 nextAreaPosition;
-        private Rect previousArea = Rect.zero;
 
         public const float MIN_TRANSITION_SPEED = 1f;
 
@@ -125,7 +125,7 @@ namespace ActionCode.ConfinedCamera
             if (Confiner == null || Confiner.IsEmpty()) return;
 
             var area = Confiner.FindArea(Target.position);
-            var isNewArea = area != previousArea;
+            var isNewArea = previousArea.HasValue && area != previousArea;
             var viewOrigin = Camera.cameraToWorldMatrix.MultiplyPoint3x4(Vector3.zero);
             var viewOffset = viewOrigin - Camera.transform.position;
             var targetRelativeToView = Target.position + viewOffset + Camera.transform.position - position;
