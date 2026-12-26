@@ -10,7 +10,7 @@ namespace ActionCode.ConfinedCamera
         [SerializeField] private Camera camera;
         [SerializeField] private Transform target;
         [SerializeField] private ConfinerCollider confiner;
-        [SerializeField, Min(0f), Tooltip("The transition speed when moving between areas.")]
+        [SerializeField, Tooltip("The transition speed when moving between areas."), Min(MIN_TRANSITION_SPEED)]
         private float transitionSpeed = 10f;
 
         [Header("DEAD ZONE")]
@@ -38,13 +38,14 @@ namespace ActionCode.ConfinedCamera
         public float TransitionSpeed
         {
             get => transitionSpeed;
-            set => transitionSpeed = Mathf.Max(0f, value);
+            set => transitionSpeed = Mathf.Max(MIN_TRANSITION_SPEED, value);
         }
 
-        private Rect previousArea;
-        private bool hasPreviousArea;
-        private Transform previousTarget;
-        private ConfinerCollider previousConfiner;
+        private Vector3 initialPosition;
+        private Vector3 nextAreaPosition;
+        private Rect previousArea = Rect.zero;
+
+        public const float MIN_TRANSITION_SPEED = 1f;
 
         private void Reset() => camera = GetComponent<Camera>();
         private void LateUpdate() => UpdatePosition();
@@ -90,54 +91,17 @@ namespace ActionCode.ConfinedCamera
             var isValid = Application.IsPlaying(gameObject) && Camera && Target;
             if (!isValid) return;
 
-            var position = transform.position;
-            Follow(ref position);
+            initialPosition = transform.position;
+            var position = initialPosition;
 
-            if (Confiner == null || Confiner.IsEmpty())
-            {
-                ResetAreaTransition();
-                transform.position = position;
-                return;
-            }
-
-            var area = Confiner.FindArea(Target.position);
-            var hasChangedContext = Confiner != previousConfiner || Target != previousTarget;
-            if (!hasPreviousArea || hasChangedContext)
-            {
-                previousConfiner = Confiner;
-                previousTarget = Target;
-                previousArea = area;
-                hasPreviousArea = true;
-                IsAreaTransition = false;
-            }
-            else if (area != previousArea)
-            {
-                previousArea = area;
-                IsAreaTransition = true;
-            }
-
-            Confine(ref position, area);
-            if (IsAreaTransition && transitionSpeed > 0f)
-            {
-                var destination = position;
-                position = Vector3.MoveTowards(transform.position, destination, transitionSpeed * Time.deltaTime);
-                IsAreaTransition = position != destination;
-            }
+            if (IsAreaTransition) UpdateAreaTransition(ref position);
             else
             {
-                IsAreaTransition = false;
+                Follow(ref position);
+                Confine(ref position);
             }
 
             transform.position = position;
-        }
-
-        private void ResetAreaTransition()
-        {
-            previousArea = default;
-            previousConfiner = null;
-            previousTarget = null;
-            hasPreviousArea = false;
-            IsAreaTransition = false;
         }
 
         private void Follow(ref Vector3 position)
@@ -156,8 +120,12 @@ namespace ActionCode.ConfinedCamera
             position += Camera.ViewportToWorldPoint(targetViewport) - Camera.ViewportToWorldPoint(clampedViewport);
         }
 
-        private void Confine(ref Vector3 position, Rect area)
+        private void Confine(ref Vector3 position)
         {
+            if (Confiner == null || Confiner.IsEmpty()) return;
+
+            var area = Confiner.FindArea(Target.position);
+            var isNewArea = area != previousArea;
             var viewOrigin = Camera.cameraToWorldMatrix.MultiplyPoint3x4(Vector3.zero);
             var viewOffset = viewOrigin - Camera.transform.position;
             var targetRelativeToView = Target.position + viewOffset + Camera.transform.position - position;
@@ -180,6 +148,39 @@ namespace ActionCode.ConfinedCamera
 
             position.x = minX > maxX ? (minX + maxX) * 0.5f : Mathf.Clamp(position.x, minX, maxX);
             position.y = minY > maxY ? (minY + maxY) * 0.5f : Mathf.Clamp(position.y, minY, maxY);
+
+            if (isNewArea && !IsAreaTransition)
+            {
+                StartAreaTransition(position);
+                position = initialPosition;
+            }
+            previousArea = area;
+        }
+
+        private void StartAreaTransition(Vector3 nextPosition)
+        {
+            IsAreaTransition = true;
+            nextAreaPosition = nextPosition;
+        }
+
+        private void UpdateAreaTransition(ref Vector3 position)
+        {
+            var speed = TransitionSpeed * Time.deltaTime;
+            position = Vector3.MoveTowards(
+                transform.position,
+                nextAreaPosition,
+                speed
+            );
+
+            var distance = Vector3.Distance(position, nextAreaPosition);
+            var hasFinished = distance < 0.001f;
+            if (hasFinished) StopAreaTransition();
+        }
+
+        private void StopAreaTransition()
+        {
+            IsAreaTransition = false;
+            nextAreaPosition = default;
         }
     }
 }
