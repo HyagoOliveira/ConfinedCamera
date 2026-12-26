@@ -19,6 +19,7 @@ namespace ActionCode.ConfinedCamera
         [SerializeField, Range(0f, 1f), Tooltip("The vertical Camera deadzone in Viewport Space.")]
         private float verticalDeadzone = 0.1f;
 
+        public bool IsShaking { get; private set; }
         public bool IsAreaTransition { get; private set; }
 
         public Transform Target
@@ -41,7 +42,10 @@ namespace ActionCode.ConfinedCamera
             set => transitionSpeed = Mathf.Max(MIN_TRANSITION_SPEED, value);
         }
 
+        private float shakeTime;
+        private short shakeDirection;
         private Rect? previousArea;
+        private Vector2 shakeStrength;
         private Vector3 initialPosition;
         private Vector3 nextAreaPosition;
 
@@ -58,6 +62,16 @@ namespace ActionCode.ConfinedCamera
             if (Event.current.type == EventType.Repaint) OnGUIRepainted?.Invoke();
         }
 #endif
+
+        public void StartShaking(Vector2 strength, float time)
+        {
+            shakeTime = time;
+            shakeDirection = 1;
+            shakeStrength = strength;
+            IsShaking = shakeTime > 0f;
+        }
+
+        public void StopShaking() => StartShaking(Vector2.zero, 0f);
 
         public Vector2 GetDeadzone() => new(horizontalDeadzone, verticalDeadzone);
 
@@ -99,6 +113,7 @@ namespace ActionCode.ConfinedCamera
             {
                 Follow(ref position);
                 Confine(ref position);
+                Shake(ref position);
             }
 
             transform.position = position;
@@ -118,6 +133,29 @@ namespace ActionCode.ConfinedCamera
             if (clampedViewport.x == targetViewport.x && clampedViewport.y == targetViewport.y) return;
 
             position += Camera.ViewportToWorldPoint(targetViewport) - Camera.ViewportToWorldPoint(clampedViewport);
+        }
+
+        private void Shake(ref Vector3 position)
+        {
+            if (!IsShaking) return;
+
+            var isPaused = Time.timeScale < 0.001f;
+            if (isPaused) return;
+
+            shakeTime -= Time.deltaTime;
+            if (shakeTime <= 0f)
+            {
+                StopShaking();
+                return;
+            }
+
+            var isShakeFrame = (Time.frameCount % 4) == 0;
+            if (isShakeFrame)
+            {
+                position.x += shakeDirection * shakeStrength.x;
+                position.y += shakeDirection * shakeStrength.y;
+                shakeDirection *= -1;
+            }
         }
 
         private void Confine(ref Vector3 position)
