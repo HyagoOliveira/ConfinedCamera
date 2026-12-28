@@ -5,63 +5,68 @@
 
 ## Summary
 
-[...]
+A 2D camera controller for following a target, confining the camera into areas and applying shake effects.
 
 ## How To Use
 
 ### Moving the Camera following a Target
 
-Attach a (CameraPositioner)[/Runtime/Controllers/CameraPositioner.cs] component in the same GameObject your Camera is and set the Target property to the Transform you want the Camera to follow. 
-The Camera will move according to the Target's position and the Deadzone.
+Attach a [CameraPositioner](Runtime/Controllers/CameraPositioner.cs) component to the same GameObject as the Camera and assign the Transform to follow to **Target** using the Inspector or by code.
 
-Edit the Deadzone using the Inspector window. The cyan marker shows the target's nearest position inside the Deadzone.
-The Deadzone is centered in the camera viewport. Its horizontal and vertical values are its full width and height as fractions of the viewport. 
+Set the **Deadzone** in the Inspector. It is centered in the camera viewport; horizontal and vertical values are the full width and height as fractions of the viewport. The cyan marker shows the target's nearest position inside the deadzone.
 
-The camera moves only when the target is outside this area, by the distance needed to bring it back to the nearest edge. A value of `0` follows the target at the center on that axis, while `1` spans the viewport.
+The camera moves only when the target is outside the deadzone, by the distance needed to bring it back to the nearest edge. A value of `0` follows the target at the center on that axis, while `1` spans the viewport.
 
 ### Confining the Camera Position
 
-Attach a [ConfinerCollider](Runtime/Confiners/ConfinerCollider.cs) component to a GameObject and assign it to the CameraPositioner.
+Add a [ConfinerCollider](Runtime/Confiners/ConfinerCollider.cs) to other GameObject in the Scene and assign it to the CameraPositioner's **Confiner** field using the Inspector or by code.
 
-Create, resize, edit or delete Areas using the Scene or the Inspector window. Areas use world-space coordinates.
+Create and edit the rectangular Areas in the Scene or Inspector. Areas use world-space coordinates. The camera uses the first area containing the Target or the nearest area when the Target is outside all areas. An empty confiner leaves the camera unconstrained.
 
-The camera is confined to the area containing the Target, or the nearest area if the Target is outside all areas. An empty confiner leaves the camera unconstrained.
+The viewport is kept within an area when it fits. If the area is smaller than the viewport, the camera is centered on that axis, so the viewport extends beyond the area.
 
-The viewport is kept within the area when it fits.
+When the Target enters another area, the camera transitions toward the confined follow position at **Transition Speed** in world units per second. The initial area's position is applied immediately. The destination is fixed when the transition starts; if the Target moves into another area during the transition, that area is handled after the current transition finishes. The camera follows and confines the Target normally when no area transition is active.
 
-When the Target enters a different area, its confined follow position becomes the camera's destination. The camera moves toward that position from its current position at the serialized **Transition Speed**, measured in world units per second; it can temporarily be outside the new area's bounds while moving. The destination is recalculated every frame, so it keeps tracking a moving Target and redirects if the Target enters another area. The initial area is applied immediately. A Transition Speed of zero applies area changes immediately.
+### Camera Shake
+
+The camera must have a valid **Target** and Camera reference for its position update (including shake) to run. Start a shake directly through `CameraPositioner`:
+
+```csharp
+cameraPositioner.StartShaking(strength: new Vector2(0.15f, 0.05f), time: 0.5f);
+```
+
+`strength` is a per-pulse position offset in world units (`x` and `y`); it is not a guaranteed maximum amplitude. `time` is the duration in seconds. Starting another shake replaces the current shake parameters; use `StopShaking()` to stop it.
+
+Alternatively, add a [ShakeGenerator](Runtime/Controllers/ShakeGenerator.cs) to a GameObject and set **Strength** and **Time** in the Inspector. It triggers once when enabled and broadcasts the shake to the `CameraPositioner`. During an area transition, shake updates are paused. The shake also pauses when `Time.timeScale` is zero (game is paused).
 
 ## Fitting the Camera to a Height
 
-Call `UpdateDistance` on the `CameraPositioner` instance, passing the desired viewport height in world units. Assign its Camera reference first. The method uses the absolute value of the height; use a finite, nonzero value and a valid perspective Field of View.
+Matching the viewport height to an area's height helps avoid vertical camera movement caused by a viewport that is slightly shorter than the area. The viewport width depends on the aspect ratio and may still differ from the area's width.
 
-Matching the viewport height to an area's height helps prevent vertical camera movement caused by a viewport that is slightly shorter than the area. The viewport width depends on the aspect ratio and may still differ from the area's width.
-
-For a perspective camera, the method calculates the distance using the camera's **vertical** Field of View:
+Call  `CameraPositioner.UpdateDistance()`, passing a height in world units. For a perspective camera, the method calculates the distance using the camera's **vertical** Field of View:
 
 ```text
 distance = height / (2 * tan(verticalFieldOfView / 2))
 ```
 
-It sets the camera's world-space Z position to the negative distance, preserving X, Y, and rotation. The method does not use the Target or account for its depth. For an orthographic camera, it sets `orthographicSize` to half the absolute height and does not move the camera.
+It sets the camera's world-space Z position to the negative distance, preserving X, Y, and rotation. The method does not use the Target or account for its depth. For an orthographic camera, it sets `orthographicSize` to half the supplied height and does not move the camera.
 
 ## Installation
 
 ### Using the Package Registry Server
 
-Follow the instructions inside [here](https://cutt.ly/ukvj1c8) and the package **ActionCode-Confined Camera** 
-will be available for you to install using the **Package Manager** windows.
+Follow the instructions [here](https://cutt.ly/ukvj1c8) to make **ActionCode-Confined Camera** available in the Unity Package Manager.
 
 ### Using the Git URL
 
-You will need a **Git client** installed on your computer with the Path variable already set. 
+You need Git installed and available in your system PATH.
 
-- Use the **Package Manager** "Add package from git URL..." feature and paste this URL: `https://github.com/HyagoOliveira/ConfinedCamera.git`
+- In Package Manager, select **Add package from git URL...** and enter `https://github.com/HyagoOliveira/ConfinedCamera.git`.
 
-- You can also manually modify you `Packages/manifest.json` file and add this line inside `dependencies` attribute: 
+- Alternatively, add this dependency to the `dependencies` object in `Packages/manifest.json`:
 
 ```json
-"com.actioncode.[package-name]":"https://github.com/HyagoOliveira/ConfinedCamera.git"
+"com.actioncode.confined-camera": "https://github.com/HyagoOliveira/ConfinedCamera.git"
 ```
 
 ---

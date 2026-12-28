@@ -3,10 +3,10 @@
   "displayName": "ActionCode-Confined Camera",
   "version": "0.1.0",
   "unity": "6000.3",
-  "description": "This package contains [...].",
+  "description": "This package contains a 2D camera controller for following a target, confining the camera into areas and applying shake effects.",
   "keywords": [
-    "",
-    ""
+    "Camera",
+    "Confined Camera"
   ],
   "dependencies": {},
   "license": "MIT",
