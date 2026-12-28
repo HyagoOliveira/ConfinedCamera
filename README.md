@@ -7,6 +7,8 @@
 
 A 2D camera controller for following a target, confining the camera into areas and applying shake effects.
 
+For projects that need only these 2D behaviors, it offers a simpler, more direct setup than Cinemachine.
+
 ## How To Use
 
 ### Moving the Camera following a Target
