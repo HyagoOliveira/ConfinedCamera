@@ -52,16 +52,9 @@ namespace ActionCode.ConfinedCamera
         public const float MIN_TRANSITION_SPEED = 1f;
 
         private void Reset() => camera = GetComponent<Camera>();
+        private void OnEnable() => SubscribeEvents();
         private void LateUpdate() => UpdatePosition();
-
-#if UNITY_EDITOR
-        public event System.Action OnGUIRepainted;
-
-        private void OnGUI()
-        {
-            if (Event.current.type == EventType.Repaint) OnGUIRepainted?.Invoke();
-        }
-#endif
+        private void OnDisable() => UnsubscribeEvents();
 
         public void StartShaking(Vector2 strength, float time)
         {
@@ -220,5 +213,17 @@ namespace ActionCode.ConfinedCamera
             IsAreaTransition = false;
             nextAreaPosition = default;
         }
+
+        private void SubscribeEvents() => ShakeGenerator.OnShaked += StartShaking;
+        private void UnsubscribeEvents() => ShakeGenerator.OnShaked -= StartShaking;
+
+#if UNITY_EDITOR
+        public event System.Action OnGUIRepainted;
+
+        private void OnGUI()
+        {
+            if (Event.current.type == EventType.Repaint) OnGUIRepainted?.Invoke();
+        }
+#endif
     }
 }

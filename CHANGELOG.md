@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [0.1.0] - 2026-01-01
 ### Added
+- ShakeGenerator component
 - Camera Shake effect
 - CameraPositioner component
 - ConfinerCollider component
