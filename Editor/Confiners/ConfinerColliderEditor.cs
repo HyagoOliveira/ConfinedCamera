@@ -243,7 +243,7 @@ namespace ActionCode.ConfinedCamera.Editor
 
         private void CreateArea(Vector2 direction, float distance)
         {
-            var area = new Rect(SelectedArea);
+            var area = new Rect(SelectedArea) { width = 30f };
             area.position += direction * distance;
 
             Undo.RecordObject(confiner, "Create Area");
