@@ -25,6 +25,8 @@ Add a [CameraConfiner](Runtime/Confiners/CameraConfiner.cs) to other Game Object
 
 Create and edit the rectangular Areas in the Scene or Inspector. Areas use world-space coordinates. The camera uses the first area containing the Target or the nearest area when the Target is outside all areas. An empty confiner leaves the camera unconstrained.
 
+![CameraConfiner](/Docs~/CameraConfiner.gif)
+
 The viewport is kept within an area when it fits. If the area is smaller than the viewport, the camera is centered on that axis, so the viewport extends beyond the area.
 
 When the Target enters another area, the camera transitions toward the confined follow position at **Transition Speed** in world units per second. The initial area's position is applied immediately. The destination is fixed when the transition starts; if the Target moves into another area during the transition, that area is handled after the current transition finishes. The camera follows and confines the Target normally when no area transition is active.
