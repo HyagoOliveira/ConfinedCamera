@@ -13,15 +13,15 @@ For projects that need only these 2D behaviors, it offers a simpler, more direct
 
 ### Moving the Camera following a Target
 
-Attach a [CameraPositioner](Runtime/Controllers/CameraPositioner.cs) component to the same GameObject as the Camera and assign the Transform to follow to **Target** using the Inspector or by code.
+Attach a [CameraPositioner](Runtime/Controllers/CameraPositioner.cs) component to the same Game Object as the Camera is and assign the `Target` Transform field using the Inspector or by code.
 
-Set the **Deadzone** in the Inspector. It is centered in the camera viewport; horizontal and vertical values are the full width and height as fractions of the viewport. The cyan marker shows the target's nearest position inside the deadzone.
+Set the `Deadzone` field in the Inspector. It is centered in the camera viewport; horizontal and vertical values are the full width and height as fractions of the viewport. The cyan marker shows the target's nearest position inside the deadzone.
 
-The camera moves only when the target is outside the deadzone, by the distance needed to bring it back to the nearest edge. A value of `0` follows the target at the center on that axis, while `1` spans the viewport.
+The camera moves only when the target is outside the deadzone. A value of `0` follows the target at the center on that axis, while `1` spans the viewport.
 
-### Confining the Camera Position
+### Confining the Camera
 
-Add a [ConfinerCollider](Runtime/Confiners/ConfinerCollider.cs) to other GameObject in the Scene and assign it to the CameraPositioner's **Confiner** field using the Inspector or by code.
+Add a [CameraConfiner](Runtime/Confiners/CameraConfiner.cs) to other Game Object in the Scene and assign it to the CameraPositioner's `Confiner` field using the Inspector or by code.
 
 Create and edit the rectangular Areas in the Scene or Inspector. Areas use world-space coordinates. The camera uses the first area containing the Target or the nearest area when the Target is outside all areas. An empty confiner leaves the camera unconstrained.
 
@@ -45,7 +45,7 @@ Alternatively, add a [ShakeGenerator](Runtime/Controllers/ShakeGenerator.cs) to 
 
 Matching the viewport height to an area's height helps avoid vertical camera movement caused by a viewport that is slightly shorter than the area. The viewport width depends on the aspect ratio and may still differ from the area's width.
 
-Call  `CameraPositioner.UpdateDistance()`, passing a height in world units. For a perspective camera, the method calculates the distance using the camera's **vertical** Field of View:
+Call `CameraPositioner.UpdateDistance()`, passing a height in world units. For a perspective camera, the method calculates the distance using the camera's **vertical** Field of View:
 
 ```text
 distance = height / (2 * tan(verticalFieldOfView / 2))

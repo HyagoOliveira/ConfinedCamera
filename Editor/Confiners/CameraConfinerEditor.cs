@@ -4,8 +4,8 @@ using UnityEngine;
 
 namespace ActionCode.ConfinedCamera.Editor
 {
-    [CustomEditor(typeof(ConfinerCollider))]
-    public sealed class ConfinerColliderEditor : UnityEditor.Editor
+    [CustomEditor(typeof(CameraConfiner))]
+    public sealed class CameraConfinerEditor : UnityEditor.Editor
     {
         private Rect SelectedArea
         {
@@ -16,7 +16,7 @@ namespace ActionCode.ConfinedCamera.Editor
         private GUIStyle sceneLabelStyle;
         private int selectedAreaIndex = -1;
         private bool clampCurrentAreaToInt = true;
-        private ConfinerCollider confiner;
+        private CameraConfiner confiner;
         private BoxBoundsHandle currentAreaHandle;
 
         private static readonly Vector2 sceneButtonSize = Vector2.one * 2F;
@@ -29,7 +29,7 @@ namespace ActionCode.ConfinedCamera.Editor
         {
             Undo.undoRedoPerformed += HandleUndoRedoPerformed;
 
-            confiner = (ConfinerCollider)target;
+            confiner = (CameraConfiner)target;
             currentAreaHandle = CreateAreaHandle();
 
             InitializeGUIStyles();

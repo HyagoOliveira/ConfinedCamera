@@ -10,7 +10,7 @@ namespace ActionCode.ConfinedCamera
     /// Use <see cref="CameraPositioner"/> component inside your Camera instance.
     /// </remarks>
     [DisallowMultipleComponent]
-    public sealed class ConfinerCollider : MonoBehaviour
+    public sealed class CameraConfiner : MonoBehaviour
     {
         public List<Rect> Areas = new();
 

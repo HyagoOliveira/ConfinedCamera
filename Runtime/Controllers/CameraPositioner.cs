@@ -9,7 +9,7 @@ namespace ActionCode.ConfinedCamera
     {
         [SerializeField] private Camera camera;
         [SerializeField] private Transform target;
-        [SerializeField] private ConfinerCollider confiner;
+        [SerializeField] private CameraConfiner confiner;
         [SerializeField, Tooltip("The transition speed when moving between areas."), Min(MIN_TRANSITION_SPEED)]
         private float transitionSpeed = 10f;
 
@@ -28,7 +28,7 @@ namespace ActionCode.ConfinedCamera
             set => target = value;
         }
 
-        public ConfinerCollider Confiner
+        public CameraConfiner Confiner
         {
             get => confiner;
             set => confiner = value;
